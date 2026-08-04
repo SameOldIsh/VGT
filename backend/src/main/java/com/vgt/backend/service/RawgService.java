@@ -4,6 +4,7 @@ import tools.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 
 @Service
@@ -15,18 +16,24 @@ public class RawgService {
 	@Value("${rawg.api-key}")
 	private String apiKey;
 
-	public JsonNode getGames() {
+	public JsonNode getGames(String search) {
+		if (!StringUtils.hasText(apiKey)) {
+			throw new IllegalStateException("RAWG_API_KEY is not configured");
+		}
+
 		return rawgRestClient.get()
-				.uri(uriBuilder -> uriBuilder
+				.uri(uriBuilder -> {
+					var request = uriBuilder
 						.path("/games")
 						.queryParam("key", apiKey)
-						.queryParam("dates", "2026-07-01,2026-07-30")
-						.queryParam("ordering", "released")
 						.queryParam("page", 1)
-						.queryParam("page_size", 100)
-						.queryParam("platforms", "18,186,1,187,7")
-						.build())
-				.retrieve()
-				.body(JsonNode.class);
+						.queryParam("page_size", 20);
+				if(StringUtils.hasText(search)){
+					request.queryParam("Search", search);
+				}
+				return request.build();
+		})
+		.retrieve()
+		.body(JsonNode.class);
 	}
 }

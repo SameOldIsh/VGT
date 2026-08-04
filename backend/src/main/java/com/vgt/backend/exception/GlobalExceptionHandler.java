@@ -9,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.RestClientResponseException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -31,6 +32,19 @@ public class GlobalExceptionHandler {
 		body.put("error", "Validation failed");
 		body.put("fields", fieldErrors);
 		return ResponseEntity.badRequest().body(body);
+	}
+
+	@ExceptionHandler(IllegalStateException.class)
+	public ResponseEntity<Map<String, Object>> handleConfiguration(IllegalStateException ex) {
+		return error(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+	}
+
+	@ExceptionHandler(RestClientResponseException.class)
+	public ResponseEntity<Map<String, Object>> handleUpstreamResponse(RestClientResponseException ex) {
+		return error(
+				HttpStatus.BAD_GATEWAY,
+				"RAWG request failed with status " + ex.getStatusCode().value()
+		);
 	}
 
 	@ExceptionHandler(Exception.class)

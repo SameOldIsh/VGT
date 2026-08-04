@@ -28,4 +28,4 @@ logging:
 
 rawg:
   base-url: https://api.rawg.io/api
-  api-key: 
+  api-key: ${RAWG_API_KEY:}
